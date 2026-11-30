@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Heavy gallery from the network (test)</title>
+<style>
+  body { font: 16px sans-serif; margin: 0; padding: 16px; }
+  img { display: block; width: 100%; height: auto; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<div role="alert" style="background:#b00020;color:#fff;padding:8px 12px">TEST ONLY: made-up images, nothing is sold or sent anywhere.</div>
+<h1>Harbor Photo Archive, network edition (test)</h1>
+<p id="status" role="status">Loading the gallery&hellip;</p>
+<main id="gallery"></main>
+<script>
+// TEST ONLY (ALT-6896): the same memory load as index.html, but the pictures
+// are fetched from the network (this site's heavy/big.png, 2048x2048, a few
+// tens of KiB on the wire, about 16 MiB decoded) so a browser that blocks
+// images, video and fonts does not decode them. Address: #n=<images>&hold=<MiB>.
+// The page is readable without them: heading, status line and the count.
+const args = new URLSearchParams(location.hash.slice(1));
+const N = Math.min(parseInt(args.get("n") || "36", 10), 400);
+const HOLD = Math.min(parseInt(args.get("hold") || "0", 10), 3000);
+const held = [];
+for (let m = 0; m < HOLD; m += 16) {
+  const a = new Uint8Array(16 * 1024 * 1024);
+  for (let k = 0; k < a.length; k += 4096) a[k] = (k >> 12) & 255;
+  held.push(a);
+}
+(async () => {
+  const g = document.getElementById("gallery");
+  let shown = 0;
+  for (let i = 0; i < N; i++) {
+    const im = new Image();
+    im.alt = `Photo ${i + 1}`;
+    im.src = `big.png?i=${i}`; // a new address each, so each is decoded on its own
+    g.appendChild(im);
+    await im.decode().then(() => { shown++; }, () => {});
+    document.getElementById("status").textContent = `Loaded ${i + 1} of ${N} photos.`;
+  }
+  for (let y = 0; y < document.body.scrollHeight; y += innerHeight) {
+    scrollTo(0, y);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+  scrollTo(0, 0);
+  document.getElementById("status").textContent = `Gallery ready: ${N} photos (${held.length * 16} MiB held), ${shown} pictures decoded.`;
+})();
+</script>
+</body>
+</html>
