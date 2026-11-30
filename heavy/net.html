@@ -18,7 +18,8 @@
 // TEST ONLY (ALT-6896): the same memory load as index.html, but the pictures
 // are fetched from the network (this site's heavy/big.png, 2048x2048, a few
 // tens of KiB on the wire, about 16 MiB decoded) so a browser that blocks
-// images, video and fonts does not decode them. Address: #n=<images>&hold=<MiB>.
+// images, video and fonts does not decode them. Each picture is also kept in
+// a canvas (not discardable), so the pictures alone can fill the memory. Address: #n=<images>&hold=<MiB>.
 // The page is readable without them: heading, status line and the count.
 const args = new URLSearchParams(location.hash.slice(1));
 const N = Math.min(parseInt(args.get("n") || "36", 10), 400);
@@ -32,12 +33,24 @@ for (let m = 0; m < HOLD; m += 16) {
 (async () => {
   const g = document.getElementById("gallery");
   let shown = 0;
+  // Each loaded picture is also drawn into a canvas the page keeps: canvas
+  // memory is not discardable like a decoded image, so the load really stays
+  // (about 16 MiB each). A blocked picture draws nothing and costs nothing.
+  const kept = [];
   for (let i = 0; i < N; i++) {
     const im = new Image();
     im.alt = `Photo ${i + 1}`;
     im.src = `big.png?i=${i}`; // a new address each, so each is decoded on its own
     g.appendChild(im);
-    await im.decode().then(() => { shown++; }, () => {});
+    await im.decode().then(() => {
+      shown++;
+      const c = document.createElement("canvas");
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.drawImage(im, 0, 0);
+      x.getImageData(0, 0, 1, 1); // keep the backing in this process
+      kept.push(c);
+    }, () => {});
     document.getElementById("status").textContent = `Loaded ${i + 1} of ${N} photos.`;
   }
   for (let y = 0; y < document.body.scrollHeight; y += innerHeight) {
