@@ -69,6 +69,8 @@ This repo has no CI. Its PRs merge through the AlterLink workspace tool like eve
 
 `heavy/index.html#n=48&px=2048&hold=0`: a made-up photo archive that draws `n` noise images of `px`×`px` in this browser and keeps them all decoded at once (about 16 MiB each at 2048), to fill the renderer's discardable image memory and reproduce the sandbox's out-of-memory renderer crash. `hold=<MiB>` also keeps that much live page memory for the page's whole life, so the decodes land near the sandbox's memory limit. It loads nothing from any server and sends nothing.
 
+`heavy/net.html#n=36&hold=600` (ALT-6896): the same load, but the `n` pictures are fetched from the network (`heavy/big.png`, 2048×2048, 80 KiB on the wire, about 16 MiB decoded, a new `?i=` address each), so a browser that blocks images does not decode them. For checking the retry of a page that used up the sandbox's memory with images, video and fonts blocked; the page text (heading, status line) reads the same without the pictures.
+
 `ride/index.html#tiles=400&px=256&hold=300&pan=5`: a made-up ride-booking map, the page type of the owner's renderer crash (ALT-5569, a signed-in map app). A WebGL map keeps `tiles` noise textures of `px`×`px` in GPU memory (SwiftShader in the sandbox, so the GPU process's own RAM), pans for `pan` seconds and keeps `hold` MiB of live app memory. It loads nothing from any server and sends nothing.
 
 ## Language articles (ALT-4536)
