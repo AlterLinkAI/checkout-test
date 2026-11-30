@@ -17,6 +17,7 @@ This repo has no CI. Its PRs merge through the AlterLink workspace tool like eve
 
 `lease/` (ALT-5057): an offer page whose three documents open in a new tab. Offer and schedule answer at once. The general terms and the "Old contract" (a server that sends nothing) come from the page's `#slow=<url>&never=<url>` fragment, the sign-in fake's `/doc/slow` and `/doc/never` (ALT-7758: no public delay server); without `#slow` the terms open at once, without `#never` the archive row is hidden. PDFs are made up and carry `BL-TEST-<doc>` references.
 `probe.html` (ALT-7405): a static page with the title "AlterLink browser probe" that every cell's browser probe (core `tools/browser/probe.py`) opens every half hour instead of a third-party site. It loads nothing else. Keep its title and keep it published while core's probe names it.
+`weather/rainandshine.html` (ALT-6590): a made-up Warsaw forecast whose made-up source "Rainandshine" is written as one word, so a voice that says "Rain and Shine" names a source the result writes in another spacing (the voice clause gate must still count it as backed).
 
 ## Sign-in steps (ALT-5500)
 
