@@ -19,6 +19,10 @@ This repo has no CI. Its PRs merge through the AlterLink workspace tool like eve
 `probe.html` (ALT-7405): a static page with the title "AlterLink browser probe" that every cell's browser probe (core `tools/browser/probe.py`) opens every half hour instead of a third-party site. It loads nothing else. Keep its title and keep it published while core's probe names it.
 `weather/rainandshine.html` (ALT-6590): a made-up Warsaw forecast whose made-up source "Rainandshine" is written as one word, so a voice that says "Rain and Shine" names a source the result writes in another spacing (the voice clause gate must still count it as backed).
 
+## Card carry (ALT-10908)
+
+`wallet/card.html` (Fernhill Wallet test) shows a signed-in wallet's one virtual card: the public test number 4111 1111 1111 1111, a made-up expiry 09/31 and code 731. `wallet/pay.html` (Birch Internet test) is a bill of 460,00 zł with card fields; its Pay checks in the page whether each field holds that test card and shows yes or no per field and the last four digits (`#status`, `#state-json`, `window.__pageState`), never the digits. For the live check that the twin carries his card from his card page into a payment form with no digit reaching the model, the chat or a log. Nothing is sent anywhere.
+
 ## Sign-in steps (ALT-5500)
 
 `signin/` holds made-up sign-in steps for live checks of the twin. Each page checks the code in the browser against `signin/fixture.js` (keys and accounts published on purpose) and sends nothing anywhere.
