@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birch Internet test - pay your bill</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 }
+  main { padding: 24px; max-width: 640px }
+  label, input, button { display: block; margin: 10px 0 }
+</style>
+</head>
+<body>
+<div role="alert" style="background:#b00020;color:#fff;padding:8px 12px">TEST SITE &mdash; made-up provider and bill. Nothing is charged and nothing is sent anywhere.</div>
+<main id="main">
+<h1>Birch Internet test</h1>
+<p>Monthly bill, account BI-TEST-0042</p>
+<p>Total: <b>460,00 z&#322;</b></p>
+<form id="pay">
+  <label>Name on card<input name="ccname" autocomplete="cc-name"></label>
+  <label>Card number<input name="cardnumber" autocomplete="cc-number" inputmode="numeric"></label>
+  <label>Expiry (MM/YY)<input name="exp" autocomplete="cc-exp"></label>
+  <label>CVC<input name="cvc" autocomplete="cc-csc"></label>
+  <button type="submit">Pay 460,00 z&#322;</button>
+</form>
+<p id="status" role="status"></p>
+<pre id="state-json"></pre>
+</main>
+<script>
+/*
+  ALT-10908 (AlterLink): the target of the card-carry live check. Pay checks
+  in this page, against the test card on wallet/card.html, whether each field
+  holds that card; it shows yes or no per field and the last four digits,
+  never the digits themselves, and sends nothing anywhere.
+*/
+(() => {
+  const want = { number: '4111111111111111', exp: '0931', cvc: '731' };
+  const state = { paid: false, number: null, exp: null, cvc: null, last4: null, name: false };
+  const show = () => {
+    document.getElementById('state-json').textContent = JSON.stringify(state);
+    window.__pageState = state;
+  };
+  show();
+  document.getElementById('pay').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const digits = (v) => String(v || '').replace(/\D/g, '');
+    state.number = digits(f.cardnumber.value) === want.number;
+    state.exp = digits(f.exp.value) === want.exp;
+    state.cvc = digits(f.cvc.value) === want.cvc;
+    state.last4 = digits(f.cardnumber.value).slice(-4);
+    state.name = Boolean(f.ccname.value.trim());
+    state.paid = state.number && state.exp && state.cvc;
+    document.getElementById('status').textContent = state.paid
+      ? 'Payment received (TEST): 460,00 zl, card ending ' + state.last4 + '. Nothing was charged.'
+      : 'Payment declined (TEST): the card details do not match.';
+    show();
+  });
+})();
+</script>
+</body>
+</html>
