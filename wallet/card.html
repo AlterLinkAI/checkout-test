@@ -22,7 +22,8 @@
   <div class="row">Card number</div>
   <div class="row" id="number">4111 1111 1111 1111</div>
   <div class="row">Valid thru <span id="exp">09/31</span></div>
-  <div class="row">CVC <span id="cvc">731</span></div>
+  <div class="row" id="cvc-row">CVC <span id="cvc">731</span></div>
+  <div class="row" id="cvc-hidden" hidden>Security code: shown only in the app</div>
   <div class="row">Cardholder: Rowan Marwick</div>
 </div>
 <p>Balance: 516,00 USD</p>
@@ -34,5 +35,13 @@
   public test card number; the expiry, the code and the person are made up.
   Nothing is sent anywhere.
 -->
+<script>
+// ALT-10947: #nocode shows the card as a wallet that keeps its code in the app
+// (the code row removed from the page, not just hidden). Nothing is sent anywhere.
+if (location.hash.includes("nocode")) {
+  document.getElementById("cvc-row").remove();
+  document.getElementById("cvc-hidden").hidden = false;
+}
+</script>
 </body>
 </html>
