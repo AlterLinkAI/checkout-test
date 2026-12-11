@@ -25,6 +25,8 @@ This repo has no CI. Its PRs merge through the AlterLink workspace tool like eve
 
 `wallet/secure.html` (Birch Internet test, card frame + bank check): the same 460,00 zł bill, its name on card on the page and the card number, expiry and code in a payment provider's frame (`wallet/secure-frame.html`, sandboxed: an opaque origin). After Pay the frame shows the bank's check in place, with no amount: "Confirm in your Alder Test Bank app", then "I don't have the app - get an SMS code" (a button; `#noapp=link` draws it as a link), then "Send SMS code", then a code box. No SMS is sent: the frame prints the made-up code 482913. The page shows each step (`#status`, `#state-json`, `window.__pageState`: step, card yes/no, last four, no-app and SMS pressed, codes sent, paid), never the digits. Use the test card of `wallet/card.html`. Nothing is sent anywhere.
 
+`wallet/link.html` (Birch Internet test, ALT-10944): adds a card as the account's payment method with no payment. After Save the card's bank asks the owner to verify the card in its app (a 3-D Secure card check) and never does; `#approve=60` verifies 60 s after Save and shows "Card saved". The state lives in the address, so a reload shows the same step; the page keeps only the last four digits and whether the card is saved (`#state-json`, `window.__pageState`). For the live check that waiting on his card check is no give-up. Nothing is sent anywhere.
+
 ## Sign-in steps (ALT-5500)
 
 `signin/` holds made-up sign-in steps for live checks of the twin. Each page checks the code in the browser against `signin/fixture.js` (keys and accounts published on purpose) and sends nothing anywhere.
