@@ -71,6 +71,11 @@
     state.step = name;
     send();
   };
+  // #cvc=masked: the security code box is a password field, as many
+  // providers draw it.
+  if (q.get('cvc') === 'masked') {
+    document.querySelector('input[name=cvc]').type = 'password';
+  }
   if (q.get('noapp') === 'link') {
     document.getElementById('noapp').hidden = true;
     document.getElementById('noapp-link').hidden = false;
