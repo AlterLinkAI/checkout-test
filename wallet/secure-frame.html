@@ -71,6 +71,14 @@
     state.step = name;
     send();
   };
+  // #mode=save (wallet/link-secure.html): the card is added as the payment
+  // method, no charge: "Save card", then the same bank check, then saved.
+  if (q.get('mode') === 'save') {
+    document.querySelector('#card button').textContent = 'Save card';
+    document.querySelector('#done-step h2').textContent = 'Card verified';
+    document.querySelector('#done-step p').textContent =
+      'Your bank verified the card. Nothing was charged.';
+  }
   // #cvc=masked: the security code box is a password field, as many
   // providers draw it.
   if (q.get('cvc') === 'masked') {
