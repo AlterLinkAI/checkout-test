@@ -62,7 +62,7 @@
   const CODE = '482913';
   const q = new URLSearchParams(location.hash.slice(1));
   const state = { step: 'card', card: null, last4: null, noapp: false,
-    sms_sent: false, codes: 0, paid: false };
+    sms_sent: false, codes: 0, paid: false, presses: 0 };
   const send = () => parent.postMessage({ alt10908: state }, '*');
   const step = (name) => {
     for (const id of ['card', 'app', 'sms', 'code', 'done']) {
@@ -89,9 +89,11 @@
     document.getElementById('noapp-link').hidden = false;
   }
   const digits = (v) => String(v || '').replace(/\D/g, '');
-  document.getElementById('card').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = e.target;
+  // #btn=plain (ALT-11025): the card's button is a plain <button
+  // type="button"> run by script, as a real site's save may be: no form
+  // submit. `presses` counts every press of it.
+  const onCard = (f) => {
+    state.presses += 1;
     state.card = digits(f.cardnumber.value) === want.number
       && digits(f.exp.value) === want.exp && digits(f.cvc.value) === want.cvc;
     state.last4 = digits(f.cardnumber.value).slice(-4);
@@ -108,6 +110,15 @@
         step('done');
       }, wait * 1000);
     }
+  };
+  const cardButton = document.querySelector('#card button');
+  if (q.get('btn') === 'plain') {
+    cardButton.type = 'button';
+    cardButton.addEventListener('click', () => onCard(document.getElementById('card')));
+  }
+  document.getElementById('card').addEventListener('submit', (e) => {
+    e.preventDefault();
+    onCard(e.target);
   });
   const noApp = (e) => { e.preventDefault(); state.noapp = true; step('sms'); };
   document.getElementById('noapp').addEventListener('submit', noApp);
