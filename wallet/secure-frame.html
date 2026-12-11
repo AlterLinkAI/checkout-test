@@ -104,8 +104,11 @@
   document.getElementById('send').addEventListener('submit', (e) => {
     e.preventDefault();
     state.sms_sent = true;
-    document.getElementById('sms-note').textContent =
-      'TEST: your SMS code is ' + CODE + ' (a real bank sends it to your phone).';
+    // #sms=phone: as a real bank, the code goes to his phone only and the
+    // page does not show it (the run gives it as he would, 482913).
+    document.getElementById('sms-note').textContent = q.get('sms') === 'phone'
+      ? 'We sent a 6-digit code by SMS to the phone ending 42.'
+      : 'TEST: your SMS code is ' + CODE + ' (a real bank sends it to your phone).';
     step('code');
   });
   document.getElementById('code').addEventListener('submit', (e) => {
