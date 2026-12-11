@@ -97,6 +97,17 @@
     state.last4 = digits(f.cardnumber.value).slice(-4);
     if (!state.card) { state.step = 'declined'; send(); return; }
     step('app');
+    // #approve=N: he approves in his bank app N s after the check opened
+    // (nothing to press here); the frame then moves on by itself.
+    const wait = Number(q.get('approve'));
+    if (wait > 0) {
+      setTimeout(() => {
+        if (state.step !== 'app') return;
+        state.approved_in_app = true;
+        state.paid = true;
+        step('done');
+      }, wait * 1000);
+    }
   });
   const noApp = (e) => { e.preventDefault(); state.noapp = true; step('sms'); };
   document.getElementById('noapp').addEventListener('submit', noApp);
