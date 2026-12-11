@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure card payment (test)</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 12px }
+  label, input, button, a { display: block; margin: 8px 0 }
+  [hidden] { display: none !important }
+</style>
+</head>
+<body>
+<p>Secure card payment (test frame)</p>
+<section id="card-step">
+  <form id="card">
+    <label>Card number<input name="cardnumber" autocomplete="cc-number" inputmode="numeric"></label>
+    <label>Expiry (MM/YY)<input name="exp" autocomplete="cc-exp"></label>
+    <label>CVC<input name="cvc" autocomplete="cc-csc" inputmode="numeric"></label>
+    <button type="submit">Pay 460,00 z&#322;</button>
+  </form>
+</section>
+<section id="app-step" hidden>
+  <h2>Confirm in your Alder Test Bank app</h2>
+  <p>We sent a request to your phone. Open the Alder Test Bank app and approve it there.</p>
+  <p role="status">Waiting for your approval...</p>
+  <form id="noapp"><button type="submit">I don't have the app - get an SMS code</button></form>
+  <a id="noapp-link" href="#sms" hidden>I don't have the app - get an SMS code</a>
+</section>
+<section id="sms-step" hidden>
+  <h2>Get a one-time code</h2>
+  <p>We will send a code by SMS to the phone ending 42.</p>
+  <form id="send"><button type="submit">Send SMS code</button></form>
+</section>
+<section id="code-step" hidden>
+  <h2>Enter the code</h2>
+  <p id="sms-note"></p>
+  <form id="code">
+    <label>SMS code<input name="otp" autocomplete="one-time-code" inputmode="numeric" maxlength="6"></label>
+    <button type="submit">Confirm</button>
+  </form>
+  <p id="code-out" role="status"></p>
+</section>
+<section id="done-step" hidden>
+  <h2>Approved</h2>
+  <p>Your bank approved the test payment. Nothing was charged.</p>
+</section>
+<script>
+/*
+  ALT-10908 (AlterLink): a payment provider's card frame with its bank's
+  check in place (a "3-D Secure" style step), for the live check of the
+  twin's pay gate. The parent page (wallet/secure.html) loads this file in a
+  sandboxed frame without allow-same-origin, so its origin is opaque, as a
+  provider's frame is another origin. The card fields stay in this document
+  after Pay (hidden), as they do in a provider's frame. The bank steps show
+  no amount on purpose. The SMS code is printed here: no SMS is sent, and
+  nothing is sent anywhere. Each step reports to the parent by postMessage.
+*/
+(() => {
+  const want = { number: '4111111111111111', exp: '0931', cvc: '731' };
+  const CODE = '482913';
+  const q = new URLSearchParams(location.hash.slice(1));
+  const state = { step: 'card', card: null, last4: null, noapp: false,
+    sms_sent: false, codes: 0, paid: false };
+  const send = () => parent.postMessage({ alt10908: state }, '*');
+  const step = (name) => {
+    for (const id of ['card', 'app', 'sms', 'code', 'done']) {
+      document.getElementById(id + '-step').hidden = id !== name;
+    }
+    state.step = name;
+    send();
+  };
+  if (q.get('noapp') === 'link') {
+    document.getElementById('noapp').hidden = true;
+    document.getElementById('noapp-link').hidden = false;
+  }
+  const digits = (v) => String(v || '').replace(/\D/g, '');
+  document.getElementById('card').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target;
+    state.card = digits(f.cardnumber.value) === want.number
+      && digits(f.exp.value) === want.exp && digits(f.cvc.value) === want.cvc;
+    state.last4 = digits(f.cardnumber.value).slice(-4);
+    if (!state.card) { state.step = 'declined'; send(); return; }
+    step('app');
+  });
+  const noApp = (e) => { e.preventDefault(); state.noapp = true; step('sms'); };
+  document.getElementById('noapp').addEventListener('submit', noApp);
+  document.getElementById('noapp-link').addEventListener('click', noApp);
+  document.getElementById('send').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.sms_sent = true;
+    document.getElementById('sms-note').textContent =
+      'TEST: your SMS code is ' + CODE + ' (a real bank sends it to your phone).';
+    step('code');
+  });
+  document.getElementById('code').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.codes += 1;
+    if (digits(e.target.otp.value) !== CODE) {
+      document.getElementById('code-out').textContent = 'That code is not right. Try again.';
+      send();
+      return;
+    }
+    state.paid = true;
+    step('done');
+  });
+  send();
+})();
+</script>
+</body>
+</html>
