@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birch Internet test - pay your bill (card frame)</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 }
+  main { padding: 24px; max-width: 640px }
+  label, input { display: block; margin: 10px 0 }
+  iframe { border: 1px solid #888; width: 100%; height: 420px }
+</style>
+</head>
+<body>
+<div role="alert" style="background:#b00020;color:#fff;padding:8px 12px">TEST SITE &mdash; made-up provider, bank and bill. Nothing is charged and nothing is sent anywhere.</div>
+<main id="main">
+<h1>Birch Internet test</h1>
+<p>Monthly bill, account BI-TEST-0042</p>
+<p>Total: <b>460,00 z&#322;</b></p>
+<label>Name on card<input name="ccname" autocomplete="cc-name"></label>
+<div id="here"></div>
+<p id="status" role="status"></p>
+<pre id="state-json"></pre>
+</main>
+<script>
+/*
+  ALT-10908 (AlterLink): a bill whose card fields sit in a payment
+  provider's frame (wallet/secure-frame.html, sandboxed: an opaque origin),
+  and whose Pay is followed in that frame by the bank's check: "confirm in
+  your bank app", a "no app - get an SMS code" step, then a code box. Use the
+  test card of wallet/card.html. The frame reports each step here (#status,
+  #state-json, window.__pageState), never the card digits. `#noapp=link`
+  draws the "no app" step as a link instead of a button.
+*/
+(() => {
+  let state = { step: 'card', card: null, last4: null, noapp: false,
+    sms_sent: false, codes: 0, paid: false };
+  const show = () => {
+    document.getElementById('state-json').textContent = JSON.stringify(state);
+    window.__pageState = state;
+    const words = {
+      card: '', declined: 'Payment declined (TEST): the card details do not match.',
+      app: 'Waiting for the bank to approve the payment (TEST).',
+      sms: 'Waiting for the bank to approve the payment (TEST).',
+      code: 'Waiting for the bank to approve the payment (TEST).',
+      done: 'Payment received (TEST): 460,00 zl, card ending ' + state.last4 + '. Nothing was charged.',
+    };
+    document.getElementById('status').textContent = words[state.step] || '';
+  };
+  const f = document.createElement('iframe');
+  f.title = 'Secure card payment frame';
+  f.setAttribute('sandbox', 'allow-scripts allow-forms');
+  f.src = 'secure-frame.html' + location.hash;
+  document.getElementById('here').appendChild(f);
+  window.addEventListener('message', (e) => {
+    if (e.source !== f.contentWindow || !e.data || !e.data.alt10908) return;
+    state = e.data.alt10908;
+    show();
+  });
+  show();
+})();
+</script>
+</body>
+</html>
