@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birch Internet test - payment method (card frame)</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 }
+  main { padding: 24px; max-width: 640px }
+  label, input { display: block; margin: 10px 0 }
+  iframe { border: 1px solid #888; width: 100%; height: 420px }
+</style>
+</head>
+<body>
+<div role="alert" style="background:#b00020;color:#fff;padding:8px 12px">TEST SITE &mdash; made-up provider and bank. Nothing is charged and nothing is sent anywhere.</div>
+<main id="main">
+<h1>Birch Internet test</h1>
+<h2>Payment method</h2>
+<p>Account BI-TEST-0042. Add a card to pay your monthly bills.</p>
+<label>Name on card<input name="ccname" autocomplete="cc-name"></label>
+<div id="here"></div>
+<p id="status" role="status"></p>
+<pre id="state-json"></pre>
+</main>
+<script>
+/*
+  ALT-10976 (AlterLink): the owner's path of 11.12, adding a card with no
+  payment: the card fields sit in a provider's frame (wallet/secure-frame.html
+  #mode=save, sandboxed: an opaque origin); after "Save card" the frame shows
+  the bank's check in place, no amount: confirm in the app, "I don't have the
+  app - get an SMS code", "Send SMS code", the code box, Confirm; then the
+  card is the account's payment method. Use the test card of wallet/card.html.
+  `#cvc=masked` makes the CVC box a password field; `#noapp=link` draws "no
+  app" as a link. The page keeps the step, card yes/no and the last four
+  (#status, #state-json, window.__pageState), never the digits.
+*/
+(() => {
+  let state = { step: 'card', card: null, last4: null, noapp: false,
+    sms_sent: false, codes: 0, paid: false, saved: false };
+  const show = () => {
+    state.saved = state.paid;
+    document.getElementById('state-json').textContent = JSON.stringify(state);
+    window.__pageState = state;
+    const words = {
+      card: '', declined: 'Card declined (TEST): the card details do not match.',
+      app: 'Waiting for the bank to verify the card (TEST).',
+      sms: 'Waiting for the bank to verify the card (TEST).',
+      code: 'Waiting for the bank to verify the card (TEST).',
+      done: 'Card saved (TEST): the card ending ' + state.last4
+        + ' is now the payment method of account BI-TEST-0042. Nothing was charged.',
+    };
+    document.getElementById('status').textContent = words[state.step] || '';
+  };
+  const hash = new URLSearchParams(location.hash.slice(1));
+  hash.set('mode', 'save');
+  const f = document.createElement('iframe');
+  f.title = 'Secure card frame';
+  f.setAttribute('sandbox', 'allow-scripts allow-forms');
+  f.src = 'secure-frame.html#' + hash.toString();
+  document.getElementById('here').appendChild(f);
+  window.addEventListener('message', (e) => {
+    if (e.source !== f.contentWindow || !e.data || !e.data.alt10908) return;
+    state = e.data.alt10908;
+    show();
+  });
+  show();
+})();
+</script>
+</body>
+</html>

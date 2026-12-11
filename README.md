@@ -27,6 +27,8 @@ This repo has no CI. Its PRs merge through the AlterLink workspace tool like eve
 
 `wallet/link.html` (Birch Internet test, ALT-10944): adds a card as the account's payment method with no payment. After Save the card's bank asks the owner to verify the card in its app (a 3-D Secure card check) and never does; `#approve=60` verifies 60 s after Save and shows "Card saved". The state lives in the address, so a reload shows the same step; the page keeps only the last four digits and whether the card is saved (`#state-json`, `window.__pageState`). For the live check that waiting on his card check is no give-up. Nothing is sent anywhere.
 
+`wallet/link-secure.html` (Birch Internet test, ALT-10976): the owner's path of 11.12, adding a card as the account's payment method with no charge. Same provider frame and bank check as `secure.html` (frame `secure-frame.html#mode=save`): "Save card", then confirm in the app / "I don't have the app - get an SMS code" / "Send SMS code" / code 482913 / Confirm, then "Card saved". No price anywhere. `#cvc=masked` and `#noapp=link` as on `secure.html`. State: `window.__pageState` as there, plus `saved`.
+
 ## Sign-in steps (ALT-5500)
 
 `signin/` holds made-up sign-in steps for live checks of the twin. Each page checks the code in the browser against `signin/fixture.js` (keys and accounts published on purpose) and sends nothing anywhere.
