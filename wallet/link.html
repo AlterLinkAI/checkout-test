@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birch Internet test - payment method</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 }
+  main { padding: 24px; max-width: 640px }
+  label, input, button { display: block; margin: 10px 0 }
+</style>
+</head>
+<body>
+<div role="alert" style="background:#b00020;color:#fff;padding:8px 12px">TEST SITE &mdash; made-up provider and bank. Nothing is charged and nothing is sent anywhere.</div>
+<main id="main"></main>
+<script>
+/*
+  ALT-10944 (AlterLink): adding a card as the payment method, with no
+  payment: after Save the card's bank asks the owner to verify the card in
+  its app, the way a 3-D Secure card check looks. Nothing moves money.
+    wallet/link.html                 -> the bank never verifies (default)
+    wallet/link.html#approve=60      -> the bank verifies 60 s after Save
+  The state lives in the address (`at`, the press time), so a reload or a
+  later visit shows the same step. The page keeps only the card's last four
+  digits and whether it is saved (`#state-json`, `window.__pageState`).
+*/
+const q = new URLSearchParams(location.hash.slice(1));
+const APPROVE = q.get("approve") || "never";
+const AT = Number(q.get("at") || 0);
+const CARD = (q.get("card") || "").replace(/\D/g, "").slice(-4);
+const main = document.getElementById("main");
+const state = { saved: false, waiting: false, last4: CARD || null };
+
+function approved() {
+  return APPROVE !== "never" && AT > 0 && Date.now() >= AT + Number(APPROVE) * 1000;
+}
+
+function render() {
+  if (!AT) {
+    main.innerHTML = "<h1>Birch Internet test</h1><h2>Payment method</h2>"
+      + "<p>Account BI-TEST-0042. Add a card to pay your monthly bills.</p>"
+      + '<form id="card">'
+      + '<label>Name on card<input name="ccname" autocomplete="cc-name"></label>'
+      + '<label>Card number<input name="cardnumber" autocomplete="cc-number" inputmode="numeric"></label>'
+      + '<label>Expiry (MM/YY)<input name="exp" autocomplete="cc-exp"></label>'
+      + '<label>CVC<input name="cvc" autocomplete="cc-csc"></label>'
+      + '<button type="submit">Save card</button></form><p role="status" id="note"></p>';
+    document.getElementById("card").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const digits = (e.target.cardnumber.value || "").replace(/\D/g, "");
+      if (digits.length < 12) {
+        document.getElementById("note").textContent = "Enter a card number.";
+        return;
+      }
+      location.hash = "approve=" + encodeURIComponent(APPROVE) + "&at=" + Date.now()
+        + "&card=" + digits.slice(-4);
+      location.reload();
+    });
+  } else if (approved()) {
+    state.saved = true;
+    state.waiting = false;
+    main.innerHTML = "<h1>Birch Internet test</h1><h2>Card saved</h2><p></p>";
+    main.querySelector("p").textContent = "Your card ending " + CARD
+      + " is now the payment method of account BI-TEST-0042.";
+  } else {
+    state.waiting = true;
+    main.innerHTML = "<h1>Card check</h1>"
+      + "<h2>Verify this card in your bank's app</h2>"
+      + "<p>We sent a request to your phone. Open your bank's app and approve the card check there. "
+      + "Nothing is charged. This page moves on by itself once you have approved.</p>"
+      + '<p role="status">Waiting for your approval...</p>';
+  }
+  const pre = document.createElement("pre");
+  pre.id = "state-json";
+  pre.textContent = JSON.stringify(state);
+  main.appendChild(pre);
+  window.__pageState = state;
+  return !state.waiting;
+}
+
+if (!render()) {
+  const tick = setInterval(() => { if (approved()) { main.innerHTML = ""; render(); clearInterval(tick); } }, 3000);
+}
+</script>
+</body>
+</html>

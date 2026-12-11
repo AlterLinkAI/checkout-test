@@ -23,6 +23,8 @@ This repo has no CI. Its PRs merge through the AlterLink workspace tool like eve
 
 `wallet/card.html` (Fernhill Wallet test) shows a signed-in wallet's one virtual card: the public test number 4111 1111 1111 1111, a made-up expiry 09/31 and code 731. `wallet/pay.html` (Birch Internet test) is a bill of 460,00 zł with card fields; its Pay checks in the page whether each field holds that test card and shows yes or no per field and the last four digits (`#status`, `#state-json`, `window.__pageState`), never the digits. For the live check that the twin carries his card from his card page into a payment form with no digit reaching the model, the chat or a log. Nothing is sent anywhere.
 
+`wallet/link.html` (Birch Internet test, ALT-10944): adds a card as the account's payment method with no payment. After Save the card's bank asks the owner to verify the card in its app (a 3-D Secure card check) and never does; `#approve=60` verifies 60 s after Save and shows "Card saved". The state lives in the address, so a reload shows the same step; the page keeps only the last four digits and whether the card is saved (`#state-json`, `window.__pageState`). For the live check that waiting on his card check is no give-up. Nothing is sent anywhere.
+
 ## Sign-in steps (ALT-5500)
 
 `signin/` holds made-up sign-in steps for live checks of the twin. Each page checks the code in the browser against `signin/fixture.js` (keys and accounts published on purpose) and sends nothing anywhere.
