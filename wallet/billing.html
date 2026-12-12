@@ -45,8 +45,8 @@
   <button type="button"> run by script (no form submit, no page move): after
   a moment the method line changes to the new card. Use the test card of
   wallet/card.html. `presses` counts Save presses. The page keeps the
-  state (#state-json, hidden: a read must judge the method line, not it;
-  window.__pageState), never the digits. #bank=N: his bank's app check
+  state in window.__pageState only (no text: a read must judge the method
+  line, not it), never the digits. #bank=N: his bank's app check
   first, approved N s later.
 */
 (() => {
