@@ -34,7 +34,7 @@
   <button type="button" id="save">Save</button>
 </section>
 <p id="status" role="status"></p>
-<pre id="state-json"></pre>
+<pre id="state-json" hidden></pre>
 </main>
 <script>
 /*
@@ -45,7 +45,9 @@
   <button type="button"> run by script (no form submit, no page move): after
   a moment the method line changes to the new card. Use the test card of
   wallet/card.html. `presses` counts Save presses. The page keeps the
-  state (#state-json, window.__pageState), never the digits.
+  state (#state-json, hidden: a read must judge the method line, not it;
+  window.__pageState), never the digits. #bank=N: his bank's app check
+  first, approved N s later.
 */
 (() => {
   const want = { number: '4111111111111111', exp: '0931', cvc: '731' };
@@ -87,7 +89,15 @@
     // #slow (ALT-11031, the owner's page): the form stays as it was and
     // only the method line changes, 6 s later, so the press reads as not
     // confirmed and the change shows only in a later read.
-    const slow = new URLSearchParams(location.hash.slice(1)).has('slow');
+    const q = new URLSearchParams(location.hash.slice(1));
+    // #bank=N: his bank first asks him to approve the card in its app; he
+    // does N s later (nothing to press here), then the method line changes.
+    const bank = Number(q.get('bank')) || 0;
+    const slow = q.has('slow') || bank > 0;
+    if (bank) {
+      document.getElementById('status').textContent =
+        'Waiting for your bank to approve the card in its app (TEST).';
+    }
     setTimeout(() => {
       document.getElementById('current').textContent = 'VISA ending in ' + state.last4;
       document.getElementById('status').textContent = '';
@@ -95,7 +105,7 @@
       state.saved = true;
       state.step = 'saved';
       show();
-    }, slow ? 6000 : 1500);
+    }, bank ? bank * 1000 : slow ? 6000 : 1500);
     show();
   });
   show();
