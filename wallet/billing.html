@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birch Internet test - billing</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0 }
+  main { padding: 24px; max-width: 720px }
+  nav a { display: inline-block; margin: 2px 6px }
+  label, input, button { display: block; margin: 8px 0 }
+  [hidden] { display: none !important }
+</style>
+</head>
+<body>
+<div role="alert" style="background:#b00020;color:#fff;padding:8px 12px">TEST SITE &mdash; made-up provider. Nothing is charged and nothing is sent anywhere.</div>
+<nav id="nav" aria-label="Account menu"></nav>
+<main>
+<h1>Birch Internet test</h1>
+<h2>Billing</h2>
+<p>Account BI-TEST-0042. Your next bill is on the 3rd.</p>
+<section id="method">
+  <h3>Payment Method</h3>
+  <button type="button" id="edit">Edit</button>
+  <p id="current">MasterCard ending in 5454</p>
+</section>
+<section id="form" hidden>
+  <h3>New card</h3>
+  <label>Card number<input name="cardnumber" autocomplete="cc-number" inputmode="numeric"></label>
+  <label>Expiry (MM/YY)<input name="exp" autocomplete="cc-exp"></label>
+  <label>CVC<input name="cvc" autocomplete="cc-csc" inputmode="numeric"></label>
+  <label>Name on card<input name="ccname" autocomplete="cc-name"></label>
+  <button type="button" id="save">Save</button>
+</section>
+<p id="status" role="status"></p>
+<pre id="state-json"></pre>
+</main>
+<script>
+/*
+  ALT-11031 (AlterLink): the owner's billing page of 11.12, as an effect
+  check reads it. A long account menu comes first, so in a snapshot the
+  "Payment Method" block sits past the first 3000 characters, as it did on
+  the owner's real page. Edit opens a plain card form; Save is a plain
+  <button type="button"> run by script (no form submit, no page move): after
+  a moment the method line changes to the new card. Use the test card of
+  wallet/card.html. `presses` counts Save presses. The page keeps the
+  state (#state-json, window.__pageState), never the digits.
+*/
+(() => {
+  const want = { number: '4111111111111111', exp: '0931', cvc: '731' };
+  const state = { step: 'method', saved: false, last4: null, presses: 0, card: null };
+  const nav = document.getElementById('nav');
+  const items = ['Home', 'Subscriptions', 'Orders', 'Billing', 'Invoices', 'Usage', 'Devices',
+    'Addresses', 'Profile', 'Security', 'Notifications', 'Support', 'Referrals', 'Documents'];
+  for (let i = 0; i < 7; i++) {
+    for (const name of items) {
+      const a = document.createElement('a');
+      a.href = '#' + name.toLowerCase() + '-' + i;
+      a.textContent = name + ' ' + (i + 1);
+      nav.appendChild(a);
+    }
+  }
+  const show = () => {
+    document.getElementById('state-json').textContent = JSON.stringify(state);
+    window.__pageState = state;
+  };
+  const digits = (v) => String(v || '').replace(/\D/g, '');
+  document.getElementById('edit').addEventListener('click', () => {
+    document.getElementById('form').hidden = false;
+    state.step = 'form';
+    show();
+  });
+  document.getElementById('save').addEventListener('click', () => {
+    state.presses += 1;
+    const f = document.getElementById('form');
+    const val = (n) => f.querySelector('[name=' + n + ']').value;
+    state.card = digits(val('cardnumber')) === want.number && digits(val('exp')) === want.exp
+      && digits(val('cvc')) === want.cvc;
+    if (!state.card) {
+      document.getElementById('status').textContent = 'Card declined (TEST): the details do not match.';
+      show();
+      return;
+    }
+    state.last4 = digits(val('cardnumber')).slice(-4);
+    document.getElementById('status').textContent = 'Saving...';
+    setTimeout(() => {
+      document.getElementById('current').textContent = 'VISA ending in ' + state.last4;
+      document.getElementById('status').textContent = '';
+      f.hidden = true;
+      state.saved = true;
+      state.step = 'saved';
+      show();
+    }, 1500);
+    show();
+  });
+  show();
+})();
+</script>
+</body>
+</html>
