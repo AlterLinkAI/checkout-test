@@ -83,15 +83,19 @@
       return;
     }
     state.last4 = digits(val('cardnumber')).slice(-4);
-    document.getElementById('status').textContent = 'Saving...';
+    document.getElementById('status').textContent = 'Processing...';
+    // #slow (ALT-11031, the owner's page): the form stays as it was and
+    // only the method line changes, 6 s later, so the press reads as not
+    // confirmed and the change shows only in a later read.
+    const slow = new URLSearchParams(location.hash.slice(1)).has('slow');
     setTimeout(() => {
       document.getElementById('current').textContent = 'VISA ending in ' + state.last4;
       document.getElementById('status').textContent = '';
-      f.hidden = true;
+      if (!slow) f.hidden = true;
       state.saved = true;
       state.step = 'saved';
       show();
-    }, 1500);
+    }, slow ? 6000 : 1500);
     show();
   });
   show();
