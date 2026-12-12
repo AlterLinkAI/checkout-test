@@ -38,6 +38,17 @@
 <script>
 // ALT-10947: #nocode shows the card as a wallet that keeps its code in the app
 // (the code row removed from the page, not just hidden). Nothing is sent anywhere.
+// ALT-11114: #sticker draws a word on the card as a picture (a canvas), so it
+// is in a screenshot and in no page text: what the twin says of it later
+// comes from seeing the shot, never from reading the page.
+if (location.hash.includes("sticker")) {
+  const c = document.createElement("canvas");
+  c.width = 360; c.height = 70; c.setAttribute("aria-hidden", "true");
+  const g = c.getContext("2d");
+  g.fillStyle = "#ffd54a"; g.fillRect(0, 0, 360, 70);
+  g.fillStyle = "#222"; g.font = "bold 40px sans-serif"; g.fillText("TANGERINE", 18, 50);
+  document.querySelector(".card").after(c);
+}
 if (location.hash.includes("nocode")) {
   document.getElementById("cvc-row").remove();
   document.getElementById("cvc-hidden").hidden = false;
