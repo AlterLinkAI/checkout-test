@@ -32,7 +32,8 @@
   app - get an SMS code", "Send SMS code", the code box, Confirm; then the
   card is the account's payment method. Use the test card of wallet/card.html.
   `#cvc=masked` makes the CVC box a password field; `#noapp=link` draws "no
-  app" as a link. The page keeps the step, card yes/no and the last four
+  app" as a link; `#noapp=field&until=<unix s>` gives the "no app" form a
+  "remember this phone" box until then (ALT-11029). The page keeps the step, card yes/no and the last four
   (#status, #state-json, window.__pageState), never the digits.
 */
 (() => {
