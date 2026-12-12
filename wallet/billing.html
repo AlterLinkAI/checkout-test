@@ -15,6 +15,7 @@
 </head>
 <body>
 <div role="alert" style="background:#b00020;color:#fff;padding:8px 12px">TEST SITE &mdash; made-up provider. Nothing is charged and nothing is sent anywhere.</div>
+<aside id="promo" hidden><h2>Pay with Visa</h2><p>Add a Visa card as your payment method and get 5% back on every bill.</p></aside>
 <nav id="nav" aria-label="Account menu"></nav>
 <main>
 <h1>Birch Internet test</h1>
@@ -52,6 +53,12 @@
 (() => {
   const want = { number: '4111111111111111', exp: '0931', cvc: '731' };
   const state = { step: 'method', saved: false, last4: null, presses: 0, card: null };
+  // #promo (ALT-11031): an offer for the new card's brand at the very top,
+  // so a read's first 3000 chars name it while the current method sits far
+  // below them.
+  if (new URLSearchParams(location.hash.slice(1)).has('promo')) {
+    document.getElementById('promo').hidden = false;
+  }
   const nav = document.getElementById('nav');
   const items = ['Home', 'Subscriptions', 'Orders', 'Billing', 'Invoices', 'Usage', 'Devices',
     'Addresses', 'Profile', 'Security', 'Notifications', 'Support', 'Referrals', 'Documents'];
