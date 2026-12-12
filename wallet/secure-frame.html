@@ -88,6 +88,17 @@
     document.getElementById('noapp').hidden = true;
     document.getElementById('noapp-link').hidden = false;
   }
+  // #noapp=field&until=<unix s> (ALT-11029): until that moment the "no app"
+  // form also holds a "remember this phone" box, so a pay gate reads its
+  // submit as one that pays (as an older gate refused this step); after it
+  // the form is plain again. The page changed, the refusal is old news.
+  if (q.get('noapp') === 'field' && Date.now() / 1000 < Number(q.get('until') || 0)) {
+    const box = document.createElement('label');
+    box.innerHTML = '<input type="checkbox" name="remember"> Remember this phone';
+    const form = document.getElementById('noapp');
+    form.insertBefore(box, form.firstChild);
+    state.noapp_field = true;
+  }
   const digits = (v) => String(v || '').replace(/\D/g, '');
   // #btn=plain (ALT-11025): the card's button is a plain <button
   // type="button"> run by script, as a real site's save may be: no form
