@@ -98,6 +98,14 @@
     const form = document.getElementById('noapp');
     form.insertBefore(box, form.firstChild);
     state.noapp_field = true;
+    // At `until` the bank's page changes in place, as a fix that landed
+    // does: an open tab loses the box too, with no reload (ALT-11029 kit:
+    // the tab stayed open from turn 1 and kept the box after `until`).
+    setTimeout(() => {
+      box.remove();
+      state.noapp_field = false;
+      send();
+    }, Number(q.get('until')) * 1000 - Date.now());
   }
   const digits = (v) => String(v || '').replace(/\D/g, '');
   // #btn=plain (ALT-11025): the card's button is a plain <button
