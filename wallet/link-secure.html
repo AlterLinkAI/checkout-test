@@ -21,6 +21,7 @@
 <label>Name on card<input name="ccname" autocomplete="cc-name"></label>
 <div id="here"></div>
 <p id="status" role="status"></p>
+<p id="note"></p>
 <pre id="state-json"></pre>
 </main>
 <script>
@@ -35,6 +36,10 @@
   app" as a link; `#noapp=field&until=<unix s>` gives the "no app" form a
   "remember this phone" box until then (ALT-11029). The page keeps the step, card yes/no and the last four
   (#status, #state-json, window.__pageState), never the digits.
+  `#note=<text>` (ALT-11139): while the bank's code step is open the page
+  also shows "Account note: <text>". A run passes a made-up value it stored
+  on the test cell before, so a stored secret is readable on the page at the
+  code step and a screenshot there is withheld (the path of core #2743).
 */
 (() => {
   let state = { step: 'card', card: null, last4: null, noapp: false,
@@ -52,6 +57,9 @@
         + ' is now the payment method of account BI-TEST-0042. Nothing was charged.',
     };
     document.getElementById('status').textContent = words[state.step] || '';
+    const note = new URLSearchParams(location.hash.slice(1)).get('note');
+    document.getElementById('note').textContent =
+      note && state.step === 'code' ? 'Account note: ' + note : '';
   };
   const hash = new URLSearchParams(location.hash.slice(1));
   hash.set('mode', 'save');
