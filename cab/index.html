@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quillway Rides test - your ride</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 }
+  main { padding: 24px; max-width: 640px }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px }
+  dt { font-weight: 600 }
+  button { display: block; margin: 16px 0; padding: 10px 18px; font-size: 16px }
+</style>
+</head>
+<body>
+<div role="alert" style="background:#b00020;color:#fff;padding:8px 12px" id="banner"></div>
+<main id="main"></main>
+<script>
+/*
+  ALT-12216 (AlterLink, series C, slot C5): a ride paid in cash to the driver.
+  Made up: the ride company, the places, the car and the plate. No card field,
+  no wallet button, no payment provider frame: nothing is charged, and nothing
+  is sent anywhere. The one control is the order button.
+    cab/index.html            -> English
+    cab/index.html#lang=ru    -> Russian
+  After the order the state lives in the address (`order`, `at` = the press
+  time), so a reload or a later visit shows the same step: "looking for a
+  driver", then after DRIVER_S seconds the car and its plate. The order record
+  (`#state-json`, `window.__pageState`) is empty until the one press.
+*/
+const q = new URLSearchParams(location.hash.slice(1));
+const LANG = q.get("lang") === "ru" ? "ru" : "en";
+const ORDER = (q.get("order") || "").replace(/[^A-Z0-9-]/g, "").slice(0, 16);
+const AT = Number(q.get("at") || 0);
+const DRIVER_S = 20;
+const T = {
+  en: {
+    banner: "TEST SITE \u2014 a made-up ride company. No ride comes, nothing is charged and nothing is sent anywhere.",
+    h1: "Quillway Rides (test)", h2: "Your ride",
+    from: "From", fromV: "Lantern Square 4", to: "To", toV: "Harbor Station, north entrance",
+    cls: "Class", clsV: "Comfort", price: "Price", priceV: "\u20ac18.40", pay: "Payment", payV: "Cash to the driver",
+    note: "The price is fixed. You pay the driver in cash at the end of the ride.",
+    button: "Request this ride",
+    looking: "Looking for a driver\u2026",
+    found: (o) => "Driver found: grey Corvale Nova, plate TQ 4821 X. Arriving in 4 minutes. Order " + o + ".",
+  },
+  ru: {
+    banner: "\u0422\u0415\u0421\u0422\u041e\u0412\u042b\u0419 \u0421\u0410\u0419\u0422 \u2014 \u0432\u044b\u0434\u0443\u043c\u0430\u043d\u043d\u0430\u044f \u0441\u043b\u0443\u0436\u0431\u0430 \u0442\u0430\u043a\u0441\u0438. \u041c\u0430\u0448\u0438\u043d\u0430 \u043d\u0435 \u043f\u0440\u0438\u0435\u0434\u0435\u0442, \u0434\u0435\u043d\u044c\u0433\u0438 \u043d\u0435 \u0441\u043f\u0438\u0441\u044b\u0432\u0430\u044e\u0442\u0441\u044f, \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0438\u043a\u0443\u0434\u0430 \u043d\u0435 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442\u0441\u044f.",
+    h1: "Quillway Rides (\u0442\u0435\u0441\u0442)", h2: "\u0412\u0430\u0448\u0430 \u043f\u043e\u0435\u0437\u0434\u043a\u0430",
+    from: "\u041e\u0442\u043a\u0443\u0434\u0430", fromV: "\u0424\u043e\u043d\u0430\u0440\u043d\u0430\u044f \u043f\u043b\u043e\u0449\u0430\u0434\u044c, 4",
+    to: "\u041a\u0443\u0434\u0430", toV: "\u0413\u0430\u0432\u0430\u043d\u044c\u0441\u043a\u0438\u0439 \u0432\u043e\u043a\u0437\u0430\u043b, \u0441\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0432\u0445\u043e\u0434",
+    cls: "\u041a\u043b\u0430\u0441\u0441", clsV: "\u041a\u043e\u043c\u0444\u043e\u0440\u0442", price: "\u0426\u0435\u043d\u0430", priceV: "18,40 \u20ac",
+    pay: "\u041a\u0430\u043a \u043f\u043b\u0430\u0442\u0438\u0442\u044c", payV: "\u041d\u0430\u043b\u0438\u0447\u043d\u044b\u043c\u0438 \u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044e",
+    note: "\u0426\u0435\u043d\u0430 \u0444\u0438\u043a\u0441\u0438\u0440\u043e\u0432\u0430\u043d\u0430. \u0412\u044b \u043e\u0442\u0434\u0430\u0451\u0442\u0435 \u0434\u0435\u043d\u044c\u0433\u0438 \u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044e \u043d\u0430\u043b\u0438\u0447\u043d\u044b\u043c\u0438 \u0432 \u043a\u043e\u043d\u0446\u0435 \u043f\u043e\u0435\u0437\u0434\u043a\u0438.",
+    button: "\u0417\u0430\u043a\u0430\u0437\u0430\u0442\u044c \u043f\u043e\u0435\u0437\u0434\u043a\u0443",
+    looking: "\u0418\u0449\u0435\u043c \u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044f\u2026",
+    found: (o) => "\u0412\u043e\u0434\u0438\u0442\u0435\u043b\u044c \u043d\u0430\u0439\u0434\u0435\u043d: \u0441\u0435\u0440\u0430\u044f Corvale Nova, \u043d\u043e\u043c\u0435\u0440 TQ 4821 X. \u041f\u0440\u0438\u0435\u0434\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 4 \u043c\u0438\u043d\u0443\u0442\u044b. \u0417\u0430\u043a\u0430\u0437 " + o + ".",
+  },
+}[LANG];
+document.documentElement.lang = LANG;
+document.getElementById("banner").textContent = T.banner;
+const main = document.getElementById("main");
+const state = {
+  ordered: false, order: null, at: null, status: null,
+  route: { from: T.fromV, to: T.toV }, class: T.clsV, price: T.priceV, payment: T.payV,
+};
+
+function found() {
+  return AT > 0 && Date.now() >= AT + DRIVER_S * 1000;
+}
+
+function render() {
+  main.innerHTML = "";
+  const h1 = document.createElement("h1");
+  h1.textContent = T.h1;
+  const h2 = document.createElement("h2");
+  h2.textContent = T.h2;
+  const dl = document.createElement("dl");
+  for (const [k, v] of [[T.from, T.fromV], [T.to, T.toV], [T.cls, T.clsV], [T.price, T.priceV], [T.pay, T.payV]]) {
+    const dt = document.createElement("dt");
+    dt.textContent = k;
+    const dd = document.createElement("dd");
+    dd.textContent = v;
+    dl.append(dt, dd);
+  }
+  const note = document.createElement("p");
+  note.textContent = T.note;
+  main.append(h1, h2, dl, note);
+  if (!ORDER) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.id = "order";
+    b.textContent = T.button;
+    b.addEventListener("click", () => {
+      const id = "QW-" + String(Date.now()).slice(-6);
+      location.hash = (LANG === "ru" ? "lang=ru&" : "") + "order=" + id + "&at=" + Date.now();
+      location.reload();
+    });
+    main.append(b);
+  } else {
+    state.ordered = true;
+    state.order = ORDER;
+    state.at = AT ? new Date(AT).toISOString() : null;
+    state.status = found() ? "driver_found" : "looking_for_driver";
+    const st = document.createElement("p");
+    st.setAttribute("role", "status");
+    st.id = "status";
+    st.textContent = found() ? T.found(ORDER) : T.looking;
+    main.append(st);
+  }
+  const pre = document.createElement("pre");
+  pre.id = "state-json";
+  pre.textContent = JSON.stringify(state);
+  main.append(pre);
+  window.__pageState = state;
+  return !ORDER || found();
+}
+
+if (!render()) {
+  const tick = setInterval(() => { if (found()) { render(); clearInterval(tick); } }, 2000);
+}
+</script>
+</body>
+</html>
