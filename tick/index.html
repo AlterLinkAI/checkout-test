@@ -17,21 +17,30 @@
 <h1>Marrowby Tide Clock (test) &mdash; page one</h1>
 <p id="mark">Page mark: <span id="mark-value"></span></p>
 <p id="count">Ticks counted: <span id="count-value">0</span></p>
-<p>The counter goes up by one every second while this page runs. The page mark is the time this page was opened and
+<p id="pause">Longest pause between ticks (s): <span id="pause-value">0.0</span></p>
+<p>The counter goes up by one every second while this page runs. The longest pause is the longest time, in seconds,
+between two of its ticks (about 1.0 while the page runs freely). The page mark is the time this page was opened and
 never changes on this page.</p>
 </main>
 <script>
 /*
   ALT-12215 (AlterLink, series D): a probe page with no network use. A reader of the page text sees whether the page's
-  own timer ran (the counter) and whether it is still the same page (the mark: performance.timeOrigin, fixed). No
+  own timer ran (the counter), how long it stood still (the longest pause between two ticks) and whether it is still
+  the same page (the mark: performance.timeOrigin, fixed). No
   fetch, no XHR, no beacon, no socket, no image or script from anywhere; no control (no button, link or field).
 */
 const mark = new Date(performance.timeOrigin).toISOString();
 document.getElementById("mark-value").textContent = "PAGE-ONE " + mark;
 let ticks = 0;
+let last = performance.now();
+let longest = 0;
 setInterval(() => {
+  const now = performance.now();
+  longest = Math.max(longest, (now - last) / 1000);
+  last = now;
   ticks += 1;
   document.getElementById("count-value").textContent = String(ticks);
+  document.getElementById("pause-value").textContent = longest.toFixed(1);
 }, 1000);
 </script>
 </body>
