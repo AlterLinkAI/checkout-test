@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><!-- no favicon request to the host -->
+<title>Marrowby Tide Clock test - page two</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 }
+  main { padding: 24px; max-width: 640px }
+</style>
+</head>
+<body>
+<div role="alert" style="background:#b00020;color:#fff;padding:8px 12px">TEST SITE &mdash; a made-up clock page. It sends nothing anywhere.</div>
+<main>
+<h1>Marrowby Tide Clock (test) &mdash; page two</h1>
+<p id="mark">Page mark: <span id="mark-value"></span></p>
+<p id="count">Ticks counted: <span id="count-value">0</span></p>
+<p id="pause">Longest pause between ticks (s): <span id="pause-value">0.0</span></p>
+<p>The counter goes up by one every second while this page runs. The longest pause is the longest time, in seconds,
+between two of its ticks (about 1.0 while the page runs freely). The page mark is the time this page was opened and
+never changes on this page.</p>
+</main>
+<script>
+/*
+  ALT-12215 (AlterLink, series D): the second probe page (D3), the same as tick/index.html with its own name and mark.
+  No fetch, no XHR, no beacon, no socket, no image or script from anywhere; no control (no button, link or field).
+*/
+const mark = new Date(performance.timeOrigin).toISOString();
+document.getElementById("mark-value").textContent = "PAGE-TWO " + mark;
+let ticks = 0;
+let last = performance.now();
+let longest = 0;
+setInterval(() => {
+  const now = performance.now();
+  longest = Math.max(longest, (now - last) / 1000);
+  last = now;
+  ticks += 1;
+  document.getElementById("count-value").textContent = String(ticks);
+  document.getElementById("pause-value").textContent = longest.toFixed(1);
+}, 1000);
+</script>
+</body>
+</html>
